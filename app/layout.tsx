@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import Chrome from "@/components/Chrome";
 import { CartProvider } from "@/lib/cart";
 import { site } from "@/lib/site";
@@ -30,6 +31,7 @@ export default function RootLayout({
         <CartProvider>
           <Chrome socialLogos={socialLogos}>{children}</Chrome>
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   );
