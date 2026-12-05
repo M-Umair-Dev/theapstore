@@ -86,11 +86,14 @@ export async function sendMail({
   subject,
   html,
   attachments,
+  replyTo,
 }: {
   to: string;
   subject: string;
   html: string;
   attachments?: MailAttachment[];
+  /** Defaults to the store's sending address. Contact messages use the visitor. */
+  replyTo?: string;
 }): Promise<SendResult> {
   const { config, error } = emailConfig();
   if (!config) return { ok: false, error };
@@ -109,7 +112,7 @@ export async function sendMail({
   try {
     const info = await transport.sendMail({
       from: `"${site.name}" <${config.from}>`,
-      replyTo: config.from,
+      replyTo: replyTo ?? config.from,
       to,
       subject,
       html,

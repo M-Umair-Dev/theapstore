@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { sendContactMessage } from "@/app/contact/actions";
+import { contactSubjects } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { waEnabled, waLink } from "@/lib/whatsapp";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const whatsapp = waLink(`Hello ${site.name}, I have a question about an order.`);
 
   return (
@@ -35,9 +39,20 @@ export default function ContactPage() {
           ) : (
             <form
               id="contact-form"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                setSent(true);
+                if (pending) return;
+                setPending(true);
+                setError(null);
+                try {
+                  const result = await sendContactMessage(new FormData(e.currentTarget));
+                  if (result.ok) setSent(true);
+                  else setError(result.error);
+                } catch {
+                  setError("The message could not be sent. Try again in a moment.");
+                } finally {
+                  setPending(false);
+                }
               }}
             >
               <div className="form-grid">
@@ -45,37 +60,42 @@ export default function ContactPage() {
                   <label className="label" htmlFor="c-name">
                     Name
                   </label>
-                  <input id="c-name" className="input" required />
+                  <input id="c-name" name="name" className="input" required maxLength={80} />
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="c-email">
                     Email
                   </label>
-                  <input id="c-email" type="email" className="input" required />
+                  <input id="c-email" name="email" type="email" className="input" required />
                 </div>
                 <div className="field field-full">
                   <label className="label" htmlFor="c-subject">
                     Subject
                   </label>
-                  <select id="c-subject" className="select" required>
+                  <select id="c-subject" name="subject" className="select" required defaultValue="">
                     <option value="">Choose a subject</option>
-                    <option>Question Before Ordering</option>
-                    <option>Warranty or Replacement Claim</option>
-                    <option>Order Status</option>
-                    <option>Something Else</option>
+                    {contactSubjects.map((subject) => (
+                      <option key={subject}>{subject}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="field field-full">
                   <label className="label" htmlFor="c-message">
                     Message
                   </label>
-                  <textarea id="c-message" className="textarea" required />
+                  <textarea id="c-message" name="message" className="textarea" required minLength={10} maxLength={4000} />
                 </div>
               </div>
 
+              {error && (
+                <p className="form-error" style={{ marginTop: "var(--space-4)" }}>
+                  {error}
+                </p>
+              )}
+
               <div style={{ marginTop: "var(--space-6)" }}>
-                <button type="submit" className="btn btn-primary">
-                  Send Message
+                <button type="submit" className="btn btn-primary" disabled={pending}>
+                  {pending ? "Sending…" : "Send Message"}
                 </button>
               </div>
             </form>

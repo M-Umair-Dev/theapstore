@@ -13,7 +13,7 @@ export const site = {
    * instructions. Override with NEXT_PUBLIC_STORE_EMAIL — it must be prefixed
    * NEXT_PUBLIC_ because the header and footer read it in the browser.
    */
-  email: process.env.NEXT_PUBLIC_STORE_EMAIL ?? "elitestfashion@gmail.com",
+  email: process.env.NEXT_PUBLIC_STORE_EMAIL ?? "info@theap.store",
   /** E.164 without "+". Leave empty to hide every WhatsApp action. */
   whatsapp: "923404000618",
   /** Display form, shown to customers. */
