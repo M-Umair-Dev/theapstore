@@ -18,6 +18,7 @@ import {
   countAdmins,
   deleteOrder,
   deleteProduct,
+  duplicateProduct,
   deleteProductImage,
   deleteProductThumbnail,
   deleteUser,
@@ -417,6 +418,27 @@ export async function deleteProductAction(fd: FormData) {
   revalidatePath("/shop");
   revalidatePath("/");
   redirect("/admin/products?deleted=1");
+}
+
+export async function duplicateProductAction(fd: FormData) {
+  if (!(await guard())) redirect("/login?next=/admin/products");
+
+  const slug = String(fd.get("slug") ?? "").trim();
+  let copy: Product;
+  try {
+    copy = await duplicateProduct(slug);
+  } catch (error) {
+    const fallback = "Could not duplicate the product.";
+    const message =
+      error instanceof Error && error.message ? error.message : fallback;
+    const safe = /mongodb(\+srv)?:\/\//i.test(message) ? fallback : message;
+    redirect(`/admin/products?error=${encodeURIComponent(safe)}`);
+  }
+
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  revalidatePath("/");
+  redirect(`/admin/products?duplicated=${encodeURIComponent(copy.title)}`);
 }
 
 /* ---------------- session ---------------- */

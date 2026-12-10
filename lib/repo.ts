@@ -4,7 +4,7 @@ import {
   type DeliveryMethod,
   type OrderStatus,
 } from "./order-status.ts";
-import type { Product } from "./products.ts";
+import { nextCopyName, type Product } from "./products.ts";
 import {
   demoPaymentMethods,
   isAvailable,
@@ -290,6 +290,100 @@ export async function renameProductThumbnail(from: string, to: string) {
 export async function deleteProductThumbnail(slug: string) {
   await ensureIndexes();
   await thumbnails().deleteOne({ slug });
+}
+
+function isDuplicateKey(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+}
+
+/** Reads the source image and thumbnail, if any, and writes new docs under `to`. */
+async function copyProductFiles(from: string, to: string) {
+  const image = await getProductImage(from);
+  if (image) await saveProductImage(to, image.contentType, image.data);
+  const thumbnail = await getProductThumbnail(from);
+  if (thumbnail) {
+    await saveProductThumbnail(to, thumbnail.contentType, thumbnail.data);
+  }
+}
+
+/**
+ * Inserts a new product copied from `sourceSlug`. Does not update the source,
+ * and does not touch orders, receipts, or the homepage hero. Image and
+ * thumbnail bytes are copied onto the new slug. If that copy fails, the new
+ * product and any partial files for its slug are deleted.
+ */
+export async function duplicateProduct(sourceSlug: string): Promise<Product> {
+  await ensureIndexes();
+  const source = await products().findOne({ slug: sourceSlug });
+  if (!source) {
+    throw new Error(
+      "That product is no longer in the catalog. Nothing was copied.",
+    );
+  }
+
+  const taken = new Set(
+    (
+      await products()
+        .find({}, { projection: { slug: 1, _id: 0 } })
+        .toArray()
+    ).map((doc) => doc.slug),
+  );
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { title, slug } = nextCopyName(source.title, taken);
+    const now = new Date();
+    const fields: Record<string, unknown> = { ...source };
+    delete fields._id;
+    delete fields.createdAt;
+    delete fields.updatedAt;
+
+    try {
+      await products().insertOne({
+        ...(fields as unknown as Product),
+        title,
+        slug,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } catch (error) {
+      if (isDuplicateKey(error)) {
+        taken.add(slug);
+        continue;
+      }
+      throw error;
+    }
+
+    try {
+      await copyProductFiles(sourceSlug, slug);
+    } catch {
+      try {
+        await deleteProduct(slug);
+      } catch {
+        throw new Error(
+          "Could not copy the product image or thumbnail, and the duplicate could not be removed.",
+        );
+      }
+      throw new Error(
+        "Could not copy the product image or thumbnail. The duplicate was removed.",
+      );
+    }
+
+    const created = await getProductBySlug(slug);
+    if (!created) {
+      await deleteProduct(slug);
+      throw new Error(
+        "The copy could not be read back. Nothing was left behind.",
+      );
+    }
+    return created;
+  }
+
+  throw new Error("Could not find a free name for the copy.");
 }
 
 /* ---------------- orders ---------------- */

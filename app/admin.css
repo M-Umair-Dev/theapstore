@@ -462,6 +462,12 @@
   text-decoration: underline;
 }
 
+.link-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 .add-btn {
   justify-self: start;
 }

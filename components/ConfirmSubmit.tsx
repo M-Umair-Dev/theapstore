@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 /**
@@ -13,11 +14,13 @@ export default function ConfirmSubmit({
   label,
   pendingLabel = "Deleting…",
   className = "btn btn-danger btn-sm",
+  icon,
 }: {
   message: string;
   label: string;
   pendingLabel?: string;
   className?: string;
+  icon?: ReactNode;
 }) {
   const { pending } = useFormStatus();
 
@@ -26,10 +29,16 @@ export default function ConfirmSubmit({
       type="submit"
       className={className}
       disabled={pending}
+      style={
+        icon
+          ? { display: "inline-flex", alignItems: "center", gap: 4 }
+          : undefined
+      }
       onClick={(e) => {
-        if (!window.confirm(message)) e.preventDefault();
+        if (pending || !window.confirm(message)) e.preventDefault();
       }}
     >
+      {icon}
       {pending ? pendingLabel : label}
     </button>
   );

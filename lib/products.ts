@@ -167,3 +167,20 @@ export const slugify = (value: string) =>
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+/**
+ * Name for a duplicated product. Suffixes the original title with "(Copy)",
+ * then "(Copy 2)", "(Copy 3)", and skips any slug already in use. A collision
+ * never stacks another "(Copy)" onto the candidate.
+ */
+export function nextCopyName(
+  title: string,
+  takenSlugs: ReadonlySet<string>,
+): { title: string; slug: string } {
+  for (let n = 1; n <= 100; n++) {
+    const copyTitle = n === 1 ? `${title} (Copy)` : `${title} (Copy ${n})`;
+    const slug = slugify(copyTitle);
+    if (slug && !takenSlugs.has(slug)) return { title: copyTitle, slug };
+  }
+  throw new Error("Could not find a free name for the copy.");
+}

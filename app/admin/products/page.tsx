@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { deleteProductAction } from "@/app/admin/actions";
+import {
+  deleteProductAction,
+  duplicateProductAction,
+} from "@/app/admin/actions";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { startingPrice } from "@/lib/options";
 import { formatPrice, getCategoryName } from "@/lib/products";
@@ -10,9 +13,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminProducts({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    duplicated?: string;
+    error?: string;
+  }>;
 }) {
-  const { saved, deleted } = await searchParams;
+  const { saved, deleted, duplicated, error } = await searchParams;
   const products = await listProducts();
 
   return (
@@ -35,6 +43,20 @@ export default async function AdminProducts({
       {deleted && (
         <p className="form-success" style={{ marginBottom: "var(--space-5)" }}>
           Product deleted.
+        </p>
+      )}
+      {duplicated && (
+        <p className="form-success" style={{ marginBottom: "var(--space-5)" }}>
+          Duplicated <strong>{duplicated}</strong>.
+        </p>
+      )}
+      {error && (
+        <p
+          className="form-error"
+          role="alert"
+          style={{ marginBottom: "var(--space-5)" }}
+        >
+          {error}
         </p>
       )}
 
@@ -97,6 +119,20 @@ export default async function AdminProducts({
                         >
                           Edit
                         </Link>
+                        <form action={duplicateProductAction}>
+                          <input
+                            type="hidden"
+                            name="slug"
+                            value={product.slug}
+                          />
+                          <ConfirmSubmit
+                            label="Duplicate"
+                            pendingLabel="Copying…"
+                            className="link-btn"
+                            message={`Duplicate "${product.title}"?`}
+                            icon={<DuplicateIcon />}
+                          />
+                        </form>
                         <form action={deleteProductAction}>
                           <input
                             type="hidden"
@@ -118,5 +154,39 @@ export default async function AdminProducts({
         )}
       </div>
     </>
+  );
+}
+
+function DuplicateIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="9"
+        height="9"
+        rx="1.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="6"
+        y="6"
+        width="9"
+        height="9"
+        rx="1.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
   );
 }
