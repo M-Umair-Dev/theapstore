@@ -7,6 +7,7 @@ import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { startingPrice } from "@/lib/options";
 import { formatPrice, getCategoryName } from "@/lib/products";
 import { listProducts } from "@/lib/repo";
+import { pendingWishlistCounts } from "@/lib/wishlist-store";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +19,21 @@ export default async function AdminProducts({
     deleted?: string;
     duplicated?: string;
     error?: string;
+    wishlist?: string;
   }>;
 }) {
-  const { saved, deleted, duplicated, error } = await searchParams;
-  const products = await listProducts();
+  const { saved, deleted, duplicated, error, wishlist } = await searchParams;
+  const waiting = Number(wishlist);
+  const waitingNote =
+    Number.isInteger(waiting) && waiting > 0
+      ? waiting === 1
+        ? " 1 pending wishlist request is still waiting to be notified."
+        : ` ${waiting} pending wishlist requests are still waiting to be notified.`
+      : "";
+  const [products, wishlistCounts] = await Promise.all([
+    listProducts(),
+    pendingWishlistCounts(),
+  ]);
 
   return (
     <>
@@ -37,7 +49,7 @@ export default async function AdminProducts({
 
       {saved && (
         <p className="form-success" style={{ marginBottom: "var(--space-5)" }}>
-          Saved <strong>{saved}</strong>.
+          Saved <strong>{saved}</strong>.{waitingNote}
         </p>
       )}
       {deleted && (
@@ -86,6 +98,17 @@ export default async function AdminProducts({
                       {product.title}
                       <br />
                       <span className="muted">/{product.slug}</span>
+                      {(wishlistCounts[product.slug] ?? 0) > 0 && (
+                        <>
+                          <br />
+                          <Link
+                            href={`/admin/wishlist?product=${encodeURIComponent(product.slug)}&status=pending`}
+                            className="link-btn"
+                          >
+                            {wishlistCounts[product.slug]} pending wishlist
+                          </Link>
+                        </>
+                      )}
                     </td>
                     <td className="muted nowrap">
                       {getCategoryName(product.category)}

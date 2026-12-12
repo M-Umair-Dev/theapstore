@@ -2,7 +2,7 @@
  * Server-side email sender. Gmail SMTP over STARTTLS.
  *
  * Never import this from a client component — it reads SMTP_PASS, which must
- * stay on the server. Only `app/admin/actions.ts` uses it.
+ * stay on the server. Admin order mail and wishlist availability mail use it.
  */
 import nodemailer from "nodemailer";
 import { site } from "./site.ts";

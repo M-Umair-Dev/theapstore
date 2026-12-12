@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CardActions from "@/components/CardActions";
+import WishlistNotify from "@/components/WishlistNotify";
 import { defaultLine, needsChoice, startingPrice } from "@/lib/options";
 import { formatPrice, getCategoryName, type Product } from "@/lib/products";
 
@@ -63,11 +64,26 @@ export default function ProductCard({ product }: { product: Product }) {
         </p>
         <p className="card-warranty">{product.warranty}</p>
 
-        <CardActions
-          line={defaultLine(product)}
-          disabled={product.comingSoon}
-          chooseHref={chooseHref}
-        />
+        {product.comingSoon ? (
+          <div className="card-actions">
+            <button type="button" className="btn btn-secondary btn-sm" disabled>
+              Coming Soon
+            </button>
+            <WishlistNotify
+              slug={product.slug}
+              title={product.title}
+              hasThumbnail={Boolean(product.cartHeroThumbnailContentType)}
+              hasImage={Boolean(product.imageContentType)}
+              label="Add to Wishlist"
+              buttonClassName="btn btn-primary btn-sm"
+            />
+          </div>
+        ) : (
+          <CardActions
+            line={defaultLine(product)}
+            chooseHref={chooseHref}
+          />
+        )}
 
         <Link href={`/product/${product.slug}`} className="btn btn-ghost btn-sm">
           View Details

@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import { site } from "@/lib/site";
 import { countBlogs } from "@/lib/blogs";
 import { adminStats } from "@/lib/repo";
+import { countPendingWishlist } from "@/lib/wishlist-store";
 import { signOutAction } from "./actions";
 import "../admin.css";
 
@@ -20,12 +21,21 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await requireAdmin();
-  const [stats, blogCount] = await Promise.all([adminStats(), countBlogs()]);
+  const [stats, blogCount, wishlistPending] = await Promise.all([
+    adminStats(),
+    countBlogs(),
+    countPendingWishlist(),
+  ]);
 
   const nav = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/products", label: "Products", count: stats.products },
     { href: "/admin/orders", label: "Orders", count: stats.orders },
+    {
+      href: "/admin/wishlist",
+      label: "Wishlist Requests",
+      count: wishlistPending,
+    },
     { href: "/admin/customers", label: "Customers", count: stats.customers },
     { href: "/admin/payments", label: "Payment Methods" },
     { href: "/admin/blog", label: "Blog", count: blogCount },

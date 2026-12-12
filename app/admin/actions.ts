@@ -32,9 +32,11 @@ import {
   saveProductImage,
   saveProductThumbnail,
   updateOrderStatus,
+  getProductBySlug,
   upsertProduct,
   type OrderStatus,
 } from "@/lib/repo";
+import { countPendingForProduct } from "@/lib/wishlist-store";
 import { fulfillmentEmail, sendMail, type MailAttachment } from "@/lib/email";
 import {
   isPlaceholderWallet,
@@ -367,7 +369,16 @@ export async function saveProductAction(
   const originalSlug = str(fd, "originalSlug") || undefined;
   const renamed = originalSlug !== undefined && originalSlug !== product.slug;
 
+  let previousComingSoon = false;
+  let previousSlug = "";
+
   try {
+    if (originalSlug) {
+      const previous = await getProductBySlug(originalSlug);
+      previousComingSoon = Boolean(previous?.comingSoon);
+      previousSlug = previous?.slug ?? originalSlug;
+    }
+
     // Keyed on the original slug, so renaming updates the existing document
     // instead of leaving the old one behind.
     await upsertProduct(product, {
@@ -402,10 +413,23 @@ export async function saveProductAction(
     };
   }
 
+  let wishlistWaiting = 0;
+  if (previousComingSoon && !product.comingSoon && previousSlug) {
+    try {
+      wishlistWaiting = await countPendingForProduct(previousSlug);
+    } catch {
+      wishlistWaiting = 0;
+    }
+  }
+
   revalidatePath("/admin/products");
   revalidatePath("/shop");
   revalidatePath("/");
-  redirect(`/admin/products?saved=${encodeURIComponent(product.slug)}`);
+  const wishlistParam =
+    wishlistWaiting > 0 ? `&wishlist=${wishlistWaiting}` : "";
+  redirect(
+    `/admin/products?saved=${encodeURIComponent(product.slug)}${wishlistParam}`,
+  );
 }
 
 export async function deleteProductAction(fd: FormData) {

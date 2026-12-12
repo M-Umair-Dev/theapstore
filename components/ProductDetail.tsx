@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import WishlistNotify from "@/components/WishlistNotify";
 import { useCart } from "@/lib/cart";
 import {
   activeChoices,
@@ -412,6 +413,14 @@ export default function ProductDetail({
         </div>
 
         <div className="summary-actions">
+          {product.comingSoon && (
+            <WishlistNotify
+              slug={product.slug}
+              title={product.title}
+              hasThumbnail={Boolean(product.cartHeroThumbnailContentType)}
+              hasImage={Boolean(product.imageContentType)}
+            />
+          )}
           {whatsapp && !soldOut && complete && (
             <a
               className="btn btn-whatsapp btn-block"
