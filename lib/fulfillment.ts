@@ -44,7 +44,7 @@ export function normalizeWhatsAppNumber(
     return { ok: true, number: withoutExit };
   }
 
-  // Local form: 0340 4000618 → 923404000618
+  // Local form: 03231257000 → 923231257000
   if (withoutExit.startsWith("0") && withoutExit.length === 11) {
     return { ok: true, number: `${countryCode}${withoutExit.slice(1)}` };
   }
@@ -55,7 +55,7 @@ export function normalizeWhatsAppNumber(
 
   return {
     ok: false,
-    error: `"${trimmed}" is not a usable WhatsApp number. Save it with the country code, for example ${countryCode}3404000618.`,
+    error: `"${trimmed}" is not a usable WhatsApp number. Save it with the country code, for example ${countryCode}3231257000.`,
   };
 }
 

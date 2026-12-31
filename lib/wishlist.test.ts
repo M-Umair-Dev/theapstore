@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeWhatsAppNumber, whatsappHref } from "./fulfillment.ts";
+import { site } from "./site.ts";
 import {
   ALREADY_ON_LIST,
   blocksWishlistDuplicate,
@@ -108,5 +109,5 @@ test("WhatsApp text names the customer and product and targets their number", ()
   const href = whatsappHref("923001112233", text);
   assert.equal(href.startsWith("https://wa.me/923001112233?text="), true);
   assert.equal(href.includes(encodeURIComponent("Netflix Premium")), true);
-  assert.equal(href.includes("923404000618"), false);
+  assert.equal(href.includes(site.whatsapp), false);
 });

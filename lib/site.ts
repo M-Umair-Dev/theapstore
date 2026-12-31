@@ -15,9 +15,9 @@ export const site = {
    */
   email: process.env.NEXT_PUBLIC_STORE_EMAIL ?? "info@theap.store",
   /** E.164 without "+". Leave empty to hide every WhatsApp action. */
-  whatsapp: "923404000618",
+  whatsapp: "923231257000",
   /** Display form, shown to customers. */
-  whatsappDisplay: "+92 340 4000618",
+  whatsappDisplay: "03231257000",
   /**
    * Digits to prepend to a local `0…` number when building a wa.me link for an
    * order. Only used for that shape — an already-international number is left

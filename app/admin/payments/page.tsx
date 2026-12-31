@@ -136,7 +136,7 @@ export default async function AdminPayments({
                         ? "01234567890123"
                         : isCrypto
                           ? "T..."
-                          : "0340 4000618"
+                          : "03231257000"
                     }
                   />
                   {isCrypto && (
